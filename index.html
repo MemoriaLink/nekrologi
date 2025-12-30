@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>HADES PRO | Elite Production System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@700;900&family=Montserrat:wght@300;400;700;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <style>
+        :root { 
+            --gold: #c5a059;
+            --gold-bright: #f1d38e;
+            --gold-gradient: linear-gradient(135deg, #c5a059 0%, #f1d38e 50%, #c5a059 100%);
+            --accent-glow: rgba(197, 160, 89, 0.4);
+            --neon-green: #2ecc71;
+        }
+
+        body { 
+            margin: 0; font-family: 'Montserrat', sans-serif; color: white; min-height: 100vh;
+            background: #050607; overflow-x: hidden;
+        }
+
+        #particles-js { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+        /* --- STOPKA I ZEGAR (POWIĘKSZONY O 10%) --- */
+        .footer-container {
+            position: fixed; bottom: 25px; right: 30px; 
+            display: flex; flex-direction: column; align-items: flex-end; gap: 15px;
+            z-index: 500; pointer-events: none;
+        }
+
+        .system-clock-box {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(197, 160, 89, 0.3);
+            padding: 10px 18px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            backdrop-filter: blur(10px);
+            /* Zwiększenie skali o 10% */
+            transform: scale(1.1);
+            transform-origin: right bottom;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .status-led {
+            width: 9px; height: 9px;
+            background: var(--neon-green);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--neon-green);
+            animation: pulse-green 2s infinite;
+        }
+
+        @keyframes pulse-green {
+            0% { opacity: 1; box-shadow: 0 0 5px var(--neon-green); }
+            50% { opacity: 0.4; box-shadow: 0 0 15px var(--neon-green); }
+            100% { opacity: 1; box-shadow: 0 0 5px var(--neon-green); }
+        }
+
+        .clock-text {
+            font-family: 'monospace';
+            font-size: 13px;
+            color: var(--gold);
+            text-align: right;
+            line-height: 1.2;
+        }
+
+        .system-watermark {
+            font-size: 9px; font-weight: 700; letter-spacing: 2px;
+            color: rgba(197, 160, 89, 0.4); text-transform: uppercase;
+            border-right: 3px solid var(--gold); padding-right: 15px;
+            text-shadow: 0 0 10px rgba(0,0,0,0.5);
+            margin-top: 5px;
+        }
+
+        /* --- RESZTA SYSTEMU --- */
+        .side-panel {
+            position: fixed; left: -220px; top: 80px; width: 240px; 
+            background: rgba(10, 12, 14, 0.7); backdrop-filter: blur(20px);
+            border: 1px solid var(--gold); border-left: none;
+            border-radius: 0 15px 15px 0; padding: 20px; z-index: 2000;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 10px 0 30px rgba(0,0,0,0.5);
+        }
+        .side-panel:hover { left: 0; }
+        .side-handle {
+            position: absolute; right: 0; top: 0; bottom: 0; width: 20px;
+            background: var(--gold-gradient); display: flex; align-items: center; justify-content: center;
+            color: black; font-size: 12px; font-weight: 900; cursor: pointer;
+        }
+        .side-content h3 { color: var(--gold); font-size: 11px; text-transform: uppercase; margin-bottom: 15px; border-bottom: 1px solid rgba(197,160,89,0.2); padding-bottom: 5px; }
+        .side-btn { 
+            width: 100%; background: rgba(255,255,255,0.05); color: white; border: 1px solid #444; padding: 10px; 
+            border-radius: 5px; cursor: pointer; font-size: 11px; margin-bottom: 10px; transition: 0.3s;
+        }
+        .side-btn:hover { background: #c0392b; border-color: #e74c3c; box-shadow: 0 0 15px rgba(192,57,43,0.4); }
+
+        .admin-header { 
+            background: rgba(10, 12, 14, 0.6); backdrop-filter: blur(15px);
+            padding: 15px 40px; display: flex; gap: 20px; align-items: center;
+            border-bottom: 1px solid rgba(197, 160, 89, 0.3); position: sticky; top: 0; z-index: 1000;
+        }
+
+        .logo-container { display: flex; align-items: center; gap: 10px; }
+        .status-dot { width: 10px; height: 10px; border-radius: 50%; background: #222; transition: 0.5s; }
+        .status-dot.active { background: var(--gold-bright); box-shadow: 0 0 20px var(--gold-bright), 0 0 40px var(--gold); }
+
+        .logo-main {
+            font-weight: 900; font-size: 28px; letter-spacing: 6px; text-transform: uppercase;
+            background: linear-gradient(to right, #c5a059 0%, #f1d38e 25%, #ffffff 50%, #f1d38e 75%, #c5a059 100%);
+            background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: shine 4s linear infinite; filter: drop-shadow(0 0 8px rgba(197, 160, 89, 0.5));
+            padding-right: 25px; border-right: 2px solid rgba(197, 160, 89, 0.3);
+        }
+        @keyframes shine { 0% { background-position: 200% center; } 100% { background-position: -200% center; } }
+
+        .nav-group { display: flex; gap: 8px; background: rgba(255,255,255,0.03); padding: 6px; border-radius: 12px; }
+        .nav-btn { background: transparent; color: #888; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 11px; text-transform: uppercase; transition: 0.3s; }
+        .nav-btn.active { background: var(--gold-gradient); color: #000; box-shadow: 0 0 20px var(--accent-glow); }
+
+        .tools-panel { display: flex; gap: 15px; align-items: center; padding: 8px 20px; border-radius: 12px; background: rgba(0,0,0,0.5); border: 1px solid rgba(197, 160, 89, 0.2); }
+        .date-field { background: #000; border: 1px solid #333; color: #fff; padding: 8px; border-radius: 6px; font-size: 13px; text-align: center; }
+        .print-btn { background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); color: white; padding: 12px 30px; border-radius: 10px; border: none; cursor: pointer; font-weight: 900; margin-left: auto; }
+
+        .dashboard { padding: 50px; display: flex; justify-content: center; position: relative; z-index: 1; }
+        .view-section { display: none; transition: 0.4s ease; }
+        .view-section.active { display: block; }
+        
+        .paper-tabliczka, .paper-nekrolog { transition: 0.6s cubic-bezier(0.23, 1, 0.32, 1); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+
+        .paper-nekrolog { width: 297mm; height: 210mm; background: white; color: black; display: flex; align-items: center; justify-content: center; }
+        .nekrolog-card { width: 285mm; height: 195mm; border: 8px solid black; outline: 3px solid black; outline-offset: -16px; padding: 40px 60px 100px 60px; box-sizing: border-box; display: flex; flex-direction: column; text-align: center; background: white; position: relative; }
+        .nk-name { font-family: 'Montserrat', sans-serif; font-size: 80pt; font-weight: 900; text-transform: uppercase; margin: 10px 0; letter-spacing: -2px; cursor: ns-resize; }
+        .nk-info { font-family: 'Crimson Pro', serif; border-top: 4px solid black; border-bottom: 4px solid black; padding: 25px; margin: 20px 0; font-size: 28pt; line-height: 1.1; flex-grow: 1; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+        .hades-full-footer { position: absolute; bottom: 30px; left: 0; right: 0; text-align: center; font-family: 'Montserrat', sans-serif; font-size: 11pt; font-weight: 900; letter-spacing: 1px; color: black; line-height: 1.2; text-transform: uppercase; }
+
+        .paper-tabliczka { width: 210mm; height: 297mm; background: white; color: black; position: relative; }
+        .shield-box { width: 100%; height: 100%; background-image: url('tarcza.png'); background-size: 100% 100%; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .img-scaler { cursor: ns-resize; transition: height 0.05s linear; }
+        .sh-icon { height: 185px; margin-top: 120px; }
+        .sh-icon-sec { height: 160px; margin-top: 120px; }
+        .sh-first-name { font-size: 138px; margin-top: -30px; font-family: 'Playfair Display'; font-weight: 700; cursor: ns-resize; }
+        .sh-last-name { font-size: 113px; margin-top: -20px; font-family: 'Playfair Display'; font-weight: 900; cursor: ns-resize; }
+        .sh-age-row { font-size: 59px; font-family: 'Montserrat'; font-weight: 700; }
+        .sh-dates { font-size: 55px; font-family: 'Montserrat'; font-weight: 900; line-height: 1.1; margin-top: 20px; }
+        .sh-motto { font-size: 35px; margin-top: 95px; font-family: 'Playfair Display'; font-style: italic; font-weight: 700; width: 85%; }
+
+        @media print {
+            #particles-js, .side-panel, .status-dot, .footer-container { display: none !important; }
+            @page { size: A4 auto; margin: 0 !important; }
+            html, body { margin: 0 !important; padding: 0 !important; overflow: hidden !important; background: white !important; }
+            .admin-header { display: none !important; }
+            .dashboard { padding: 0 !important; margin: 0 !important; }
+            .view-section { display: none !important; }
+            .view-section.active { display: flex !important; width: 100vw !important; height: 100vh !important; align-items: center !important; justify-content: center !important; position: absolute !important; top: 0; left: 0; transform: none !important; }
+            .print-landscape @page { size: A4 landscape; }
+            .print-portrait @page { size: A4 portrait; }
+        }
+    </style>
+</head>
+<body class="print-portrait">
+
+    <div id="particles-js"></div>
+    
+    <div class="footer-container">
+        <div class="system-clock-box">
+            <div class="status-led"></div>
+            <div class="clock-text">
+                <div id="clock-date">--.--.----</div>
+                <div id="clock-time" style="font-weight: 900;">00:00:00</div>
+            </div>
+        </div>
+        <div class="system-watermark">Wersja testowa systemu dla Dom Pogrzebowy "HADES"</div>
+    </div>
+
+    <div class="side-panel">
+        <div class="side-handle">⚡</div>
+        <div class="side-content">
+            <h3>Konsola Sterowania</h3>
+            <button class="side-btn" onclick="clearData()">🧹 RESETUJ PROJEKT</button>
+            <div style="margin-top:20px; font-size:9px; color:var(--gold); opacity:0.6; line-height:1.5;">
+                LICENCJA: HADES-PRO-2024-TEST<br>
+                STATUS: POŁĄCZONO<br>
+                UŻYTKOWNIK: ADMIN_HADES
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-header">
+        <div class="logo-container">
+            <div id="activeIndicator" class="status-dot"></div>
+            <div class="logo-main">HADES PRO</div>
+        </div>
+        <div class="nav-group">
+            <button class="nav-btn active" onclick="showView('tabRel', event)">Tabliczka ✝</button>
+            <button class="nav-btn" onclick="showView('tabSec', event)">Tabliczka 🌿</button>
+            <button class="nav-btn" onclick="showView('nekRel', event)">Nekrolog ✝</button>
+            <button class="nav-btn" onclick="showView('nekSec', event)">Nekrolog 🌿</button>
+        </div>
+        
+        <div class="tools-panel" style="margin-left: auto;">
+            <select class="date-field" id="genderSelect" onchange="processAll()">
+                <option value="M">Mężczyzna</option>
+                <option value="K">Kobieta</option>
+            </select>
+            <input type="text" id="birthDate" class="date-field" placeholder="Ur. DD.MM.RRRR" oninput="processAll()">
+            <input type="text" id="deathDate" class="date-field" placeholder="Zm. DD.MM.RRRR" oninput="processAll()">
+        </div>
+        <button class="print-btn" onclick="window.print()">🖨️ DRUKUJ</button>
+    </div>
+
+    <div class="dashboard">
+        <div id="viewTabRel" class="view-section active portrait-mode">
+            <div class="paper-tabliczka">
+                <div class="shield-box">
+                    <img src="krzyztabliczka.png" class="sh-icon img-scaler">
+                    <div class="sh-first-name font-scaler" contenteditable="true">IMIE</div>
+                    <div class="sh-last-name font-scaler" contenteditable="true">NAZWISKO</div>
+                    <div class="sh-age-row"><span class="g-word">żył</span> <span class="calc-age">0</span> lat</div>
+                    <div class="sh-dates">Ur. <span class="out-birth">--.--.----</span><br>Zm. <span class="out-death">--.--.----</span></div>
+                    <div class="sh-motto" contenteditable="true">Pokój Jego Duszy</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="viewTabSec" class="view-section portrait-mode">
+            <div class="paper-tabliczka">
+                <div class="shield-box">
+                    <img src="wstega.png" class="sh-icon-sec img-scaler">
+                    <div class="sh-first-name font-scaler" contenteditable="true">IMIE</div>
+                    <div class="sh-last-name font-scaler" contenteditable="true">NAZWISKO</div>
+                    <div class="sh-age-row"><span class="g-word">żył</span> <span class="calc-age">0</span> lat</div>
+                    <div class="sh-dates">Ur. <span class="out-birth">--.--.----</span><br>Zm. <span class="out-death">--.--.----</span></div>
+                    <div class="sh-motto" contenteditable="true">Na zawsze w pamięci</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="viewNekRel" class="view-section landscape-mode">
+            <div class="paper-nekrolog">
+                <div class="nekrolog-card">
+                    <img src="krzyz.png" class="img-scaler" style="height:70px; margin:0 auto">
+                    <div style="font-size:24pt; font-family:'Crimson Pro'; text-transform:uppercase;">Z głębokim żalem zawiadamiamy...</div>
+                    <div style="font-size:55pt; font-family:'Crimson Pro'; font-weight:bold; margin: 5px 0;">Ś.P.</div>
+                    <div class="nk-name font-scaler" contenteditable="true">IMIE NAZWISKO</div>
+                    <div style="font-size:28pt; font-family:'Montserrat'; font-weight:700;"><span class="g-word">żył</span> <span class="calc-age">0</span> lat</div>
+                    <div class="nk-info" contenteditable="true">Uroczystości pogrzebowe odbędą się...</div>
+                    <div style="font-size:22pt; font-family:'Crimson Pro'; font-style:italic; margin-top: auto;">O czym zawiadamia pogrążona w smutku Rodzina</div>
+                    <div class="hades-full-footer">DOM POGRZEBOWY "HADES" | ŁÓDŹ, ODYŃCA 42</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="viewNekSec" class="view-section landscape-mode">
+            <div class="paper-nekrolog">
+                <div class="nekrolog-card">
+                    <img src="wstega.png" class="img-scaler" style="height:60px; margin:0 auto">
+                    <div style="font-size:24pt; font-family:'Crimson Pro'; text-transform:uppercase;">Z głębokim żalem zawiadamiamy...</div>
+                    <div style="font-size:55pt; visibility:hidden; margin: 5px 0;">Ś.P.</div>
+                    <div class="nk-name font-scaler" contenteditable="true" style="margin-top:-50px">IMIE NAZWISKO</div>
+                    <div style="font-size:28pt; font-family:'Montserrat'; font-weight:700;"><span class="g-word">żył</span> <span class="calc-age">0</span> lat</div>
+                    <div class="nk-info" contenteditable="true">Uroczystości pożegnalne odbędą się...</div>
+                    <div style="font-size:22pt; font-family:'Crimson Pro'; font-style:italic; margin-top: auto;">O czym zawiadamiają bliscy</div>
+                    <div class="hades-full-footer">DOM POGRZEBOWY "HADES" | ŁÓDŹ, ODYŃCA 42</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateSystemTime() {
+            const now = new Date();
+            const day = String(now.getDate()).padStart(2, '0');
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const year = now.getFullYear();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            
+            if(document.getElementById('clock-date')) {
+                document.getElementById('clock-date').innerText = `${day}.${month}.${year}`;
+                document.getElementById('clock-time').innerText = `${hours}:${minutes}:${seconds}`;
+            }
+        }
+        setInterval(updateSystemTime, 1000);
+        updateSystemTime();
+
+        particlesJS("particles-js", {
+            "particles": {
+                "number": { "value": 110, "density": { "enable": true, "value_area": 800 } },
+                "color": { "value": "#c5a059" },
+                "shape": { "type": "circle" },
+                "opacity": { "value": 0.5, "random": true },
+                "size": { "value": 3, "random": true },
+                "line_linked": { "enable": true, "distance": 150, "color": "#c5a059", "opacity": 0.2, "width": 1 },
+                "move": { "enable": true, "speed": 1.2, "direction": "none", "random": true, "out_mode": "out" }
+            },
+            "interactivity": {
+                "detect_on": "window",
+                "events": { "onhover": { "enable": true, "mode": "grab" } },
+                "modes": { "grab": { "distance": 200, "line_linked": { "opacity": 0.5 } } }
+            }
+        });
+
+        function clearData() {
+            document.querySelectorAll('.sh-first-name, .sh-last-name').forEach(el => el.innerText = "IMIE");
+            document.querySelectorAll('.nk-name').forEach(el => el.innerText = "IMIE NAZWISKO");
+            document.getElementById('birthDate').value = "";
+            document.getElementById('deathDate').value = "";
+            processAll();
+        }
+
+        window.addEventListener('wheel', function(e) {
+            const target = e.target;
+            if (target.classList.contains('font-scaler')) {
+                e.preventDefault();
+                let style = window.getComputedStyle(target);
+                let currentSize = parseFloat(style.fontSize);
+                let unit = style.fontSize.includes('pt') ? 'pt' : 'px';
+                if (e.deltaY < 0) target.style.fontSize = (currentSize + 2) + unit;
+                else if (currentSize > 10) target.style.fontSize = (currentSize - 2) + unit;
+            }
+            if (target.classList.contains('img-scaler')) {
+                e.preventDefault();
+                let style = window.getComputedStyle(target);
+                let currentHeight = parseFloat(style.height);
+                if (e.deltaY < 0) target.style.height = (currentHeight + 5) + 'px';
+                else if (currentHeight > 20) target.style.height = (currentHeight - 5) + 'px';
+            }
+        }, { passive: false });
+
+        function processAll() {
+            const bIn = document.getElementById('birthDate').value;
+            const dIn = document.getElementById('deathDate').value;
+            const gender = document.getElementById('genderSelect').value;
+            const regex = /^(\d{2})\.(\d{2})\.(\d{4})$/;
+            const dot = document.getElementById('activeIndicator');
+
+            if(regex.test(bIn)) document.querySelectorAll('.out-birth').forEach(el => el.innerText = bIn);
+            if(regex.test(dIn)) document.querySelectorAll('.out-death').forEach(el => el.innerText = dIn);
+
+            if(regex.test(bIn) && regex.test(dIn)) {
+                dot.classList.add('active');
+                const b = bIn.split('.'); const d = dIn.split('.');
+                const birth = new Date(b[2], b[1]-1, b[0]);
+                const death = new Date(d[2], d[1]-1, d[0]);
+                let age = death.getFullYear() - birth.getFullYear();
+                if (new Date(death.getFullYear(), death.getMonth(), death.getDate()) < new Date(death.getFullYear(), birth.getMonth(), birth.getDate())) age--;
+                document.querySelectorAll('.calc-age').forEach(el => el.innerText = age);
+            } else {
+                dot.classList.remove('active');
+            }
+            document.querySelectorAll('.g-word').forEach(el => el.innerText = (gender === 'K' ? 'żyła' : 'żył'));
+        }
+
+        function showView(v, e) {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            const target = document.getElementById('view' + v.charAt(0).toUpperCase() + v.slice(1));
+            target.classList.add('active');
+            e.currentTarget.classList.add('active');
+            document.body.className = target.classList.contains('landscape-mode') ? "print-landscape" : "print-portrait";
+        }
+    </script>
+</body>
+</html>
